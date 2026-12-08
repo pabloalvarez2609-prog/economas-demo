@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="robots" content="noindex">
+<title>EconoMás - Panel</title>
+<style>
+  :root {
+    --fondo: #f3f2ee; --tarjeta: #ffffff; --texto: #151515; --suave: #6b6b66; --borde: #e2e0d8;
+    --amarillo: #ffe600; --negro: #111111; --rojo: #b42318; --rojo-fondo: #fde8e6; --ambar-fondo: #fff4c2; --verde: #067647;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-tema="claro"]) {
+      --fondo: #121212; --tarjeta: #1d1d1d; --texto: #f2f2ee; --suave: #a3a39c; --borde: #333;
+      --rojo: #ff8a80; --rojo-fondo: #3a1b18; --ambar-fondo: #3a3310; --verde: #6ce9a6;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--fondo); color: var(--texto); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom));
+    max-width: 640px; margin: 0 auto;
+  }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0 8px; }
+  .logo { font-weight: 900; font-style: italic; font-size: 22px; letter-spacing: -0.5px; }
+  .logo b { background: var(--amarillo); color: var(--negro); padding: 0 6px; border-radius: 4px; }
+  .hora { color: var(--suave); font-size: 13px; text-align: right; }
+  button { font: inherit; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); }
+  button.primario { background: var(--amarillo); color: var(--negro); border-color: var(--amarillo); font-weight: 700; }
+  input, textarea, select { font: inherit; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); }
+  label { display: block; font-size: 13px; color: var(--suave); margin: 12px 0 4px; }
+  .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; padding: 16px; margin: 12px 0; }
+  .tarjeta h2 { margin: 0 0 4px; font-size: 18px; }
+  .estado { font-size: 13px; color: var(--suave); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .punto { width: 10px; height: 10px; border-radius: 50%; background: var(--verde); display: inline-block; }
+  .punto.mal { background: var(--rojo); }
+  .grande { font-size: 32px; font-weight: 800; margin: 8px 0 0; font-variant-numeric: tabular-nums; }
+  .fila { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--borde); font-variant-numeric: tabular-nums; }
+  .fila:first-of-type { border-top: 0; }
+  .aviso { border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-size: 14px; }
+  .aviso.rojo { background: var(--rojo-fondo); color: var(--rojo); }
+  .aviso.ambar { background: var(--ambar-fondo); }
+  .suave { color: var(--suave); font-size: 13px; }
+  .vencimientos { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .vencimientos li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; }
+  .vencido { color: var(--rojo); font-weight: 600; }
+  .oculto { display: none !important; }
+  #error { color: var(--rojo); margin-top: 8px; min-height: 1.4em; }
+  .acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .chico { min-height: 36px; padding: 0 12px; font-size: 14px; }
+  .resultados button { display: block; width: 100%; text-align: left; margin-top: 6px; }
+  .item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--borde); font-size: 14px; }
+  .item:first-of-type { border-top: 0; }
+  #msg { min-height: 1.4em; margin-top: 8px; font-size: 14px; }
+  #msg.mal { color: var(--rojo); } #msg.bien { color: var(--verde); }
+</style>
+</head>
+<body>
+<p style="margin:10px 0 0"><a href="index.html" style="color:inherit">&larr; Volver al programa</a></p>
+<header>
+  <div class="logo">ECONO<b>MÁS</b></div>
+  <div class="hora" id="hora"></div>
+</header>
+
+<main>
+  <section id="entrada" class="tarjeta oculto">
+    <h2>Entrar al panel</h2>
+    <p class="suave">Escribí la clave que te dieron. Queda guardada en este celular.</p>
+    <label for="clave">Clave</label>
+    <input id="clave" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false">
+    <p id="error" role="alert"></p>
+    <button class="primario" id="entrar" type="button">Entrar</button>
+  </section>
+
+  <section id="panel" class="oculto">
+    <div style="display:flex; gap:8px; justify-content:space-between; align-items:center;">
+      <span class="suave" id="rol"></span>
+      <span><button type="button" id="actualizar">Actualizar</button> <button type="button" id="salir">Salir</button></span>
+    </div>
+    <div id="locales"></div>
+
+    <section id="duenoBloque" class="tarjeta oculto">
+      <h2>Dejar un aviso u oferta</h2>
+      <p class="suave">Aparece en el programa del local. Una oferta se cobra al precio de oferta mientras dure; no cambia el precio de lista ni el stock.</p>
+      <label for="tipo">Qué es</label>
+      <select id="tipo"><option value="1">Aviso (un mensaje)</option><option value="2">Oferta (un artículo a otro precio)</option></select>
+      <label for="local">Para qué local</label>
+      <select id="local"></select>
+      <label for="texto">Texto (hasta 200 letras)</label>
+      <textarea id="texto" rows="2" maxlength="200"></textarea>
+      <div id="ofertaCampos" class="oculto">
+        <label for="buscar">Artículo (escribí 2 letras o el código)</label>
+        <input id="buscar" type="search" autocomplete="off">
+        <div id="resultados" class="resultados"></div>
+        <p id="elegido" class="suave"></p>
+        <label for="precio">Precio de oferta (por unidad)</label>
+        <input id="precio" type="number" inputmode="decimal" min="0" step="0.01">
+      </div>
+      <label for="hasta">Vale hasta (inclusive)</label>
+      <input id="hasta" type="date">
+      <p id="msg" role="status"></p>
+      <button class="primario" id="publicar" type="button">Publicar</button>
+
+      <h2 style="margin-top:20px">Vigentes</h2>
+      <div id="vigentes"><p class="suave">Cargando…</p></div>
+    </section>
+  </section>
+</main>
+
+<p class="suave" style="text-align:center;margin-top:20px">Vista de muestra con datos de ejemplo</p>
+<script src="demo.js"></script>
+<script>
+(function () {
+  'use strict';
+  var CLAVE = 'economas.panel.clave';
+  var $ = function (id) { return document.getElementById(id); };
+  var plata = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 2 });
+  var temporizador = null;
+
+  function leer() { try { return localStorage.getItem(CLAVE) || ''; } catch (e) { return ''; } }
+  function guardar(v) { try { if (v) localStorage.setItem(CLAVE, v); else localStorage.removeItem(CLAVE); } catch (e) { /* sin almacenamiento */ } }
+
+  function texto(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+
+  function mostrarEntrada(mensaje) {
+    clearTimeout(temporizador);
+    $('panel').classList.add('oculto');
+    $('entrada').classList.remove('oculto');
+    $('error').textContent = mensaje || '';
+    $('clave').focus();
+  }
+
+  function hace(fechaIso) {
+    if (!fechaIso) return 'sin datos';
+    var min = Math.round((Date.now() - new Date(fechaIso).getTime()) / 60000);
+    if (min < 1) return 'recién';
+    if (min < 60) return 'hace ' + min + ' min';
+    var h = Math.floor(min / 60);
+    return h < 24 ? 'hace ' + h + ' h' : 'hace más de un día';
+  }
+
+  function dia(fecha) { var p = fecha.split('-'); return p[2] + '/' + p[1]; }
+
+  var dueno = false;
+
+  function tarjeta(s) {
+    var medios = Object.keys(s.PorMedio || {}).filter(function (m) { return m !== 'Efectivo'; }).sort().map(function (m) {
+      return '<div class="fila suave"><span>&nbsp;&nbsp;' + texto(m) + '</span><span>' + plata.format(s.PorMedio[m]) + '</span></div>';
+    }).join('');
+    var avisos = '';
+    if (s.Desactualizado) {
+      avisos += '<div class="aviso rojo">Datos de ' + texto(hace(s.UltimaSincronizacion)) + '. El local no sincroniza hace un rato (puede estar sin internet o con la PC apagada).</div>';
+    }
+    if (s.Anulaciones > 0) {
+      avisos += '<div class="aviso ambar">' + s.Anulaciones + (s.Anulaciones === 1 ? ' venta anulada' : ' ventas anuladas') + ' hoy por ' + plata.format(s.ImporteAnulado) + '.</div>';
+    }
+    if (Math.abs(s.DiferenciaDeCierres) >= 0.01) {
+      avisos += '<div class="aviso rojo">Diferencia en el cierre de caja: ' + plata.format(s.DiferenciaDeCierres) + '.</div>';
+    }
+    var atencion = '';
+    if (s.Vencidos > 0) atencion += '<div class="fila"><span class="vencido">Vencidos con stock</span><span class="vencido">' + s.Vencidos + '</span></div>';
+    if (s.PorVencer > 0) atencion += '<div class="fila"><span>Por vencer</span><span>' + s.PorVencer + '</span></div>';
+    if (s.Faltantes > 0) atencion += '<div class="fila"><span>Poco stock</span><span>' + s.Faltantes + '</span></div>';
+    var lista = '';
+    if (s.ArticulosPorVencer && s.ArticulosPorVencer.length) {
+      lista = '<ul class="vencimientos">' + s.ArticulosPorVencer.map(function (a) {
+        var cls = a.Dias < 0 ? ' class="vencido"' : '';
+        var boton = dueno ? ' <button type="button" class="chico" data-oferta="' + texto(a.ArticuloId) + '" data-local="' + texto(s.Id) + '" data-nombre="' + texto(a.Descripcion) + '">En oferta</button>' : '';
+        return '<li' + cls + '><span>' + texto(a.Descripcion) + ' (' + Number(a.Cantidad.toFixed(3)) + ')</span><span>' + dia(a.Vencimiento) + boton + '</span></li>';
+      }).join('') + '</ul>';
+    }
+    return '<article class="tarjeta">' +
+      '<h2>' + texto(s.Nombre) + '</h2>' +
+      '<div class="estado"><span class="punto' + (s.Desactualizado ? ' mal' : '') + '"></span>' +
+        (s.CajaAbierta ? 'Caja abierta' : 'Caja cerrada') + ' · datos ' + texto(hace(s.UltimaSincronizacion)) + '</div>' +
+      '<p class="grande">' + plata.format(s.Efectivo + s.Digital) + '</p>' +
+      '<div class="suave">cobrado hoy · ' + s.Ventas + (s.Ventas === 1 ? ' venta' : ' ventas') + '</div>' +
+      '<div style="margin-top:10px">' +
+        '<div class="fila"><span>Efectivo</span><span>' + plata.format(s.Efectivo) + '</span></div>' +
+        '<div class="fila"><span>Digital</span><span>' + plata.format(s.Digital) + '</span></div>' +
+        medios +
+      '</div>' + avisos +
+      (atencion ? '<div style="margin-top:10px">' + atencion + '</div>' : '') + lista +
+      '</article>';
+  }
+
+  // ---- Avisos y ofertas (solo con la clave del dueño) ----
+  var locales = [];
+  var articuloElegido = null;
+
+  function api(metodo, ruta, cuerpo) {
+    var cabeceras = { 'X-Panel-Key': leer() };
+    if (cuerpo) cabeceras['Content-Type'] = 'application/json';
+    return fetch(ruta, { method: metodo, headers: cabeceras, body: cuerpo ? JSON.stringify(cuerpo) : undefined, cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, estado: r.status, datos: j }; }); });
+  }
+
+  function mensaje(texto, tipo) { var m = $('msg'); m.textContent = texto || ''; m.className = tipo || ''; }
+
+  function hoyMas(dias) {
+    var d = new Date(); d.setDate(d.getDate() + dias);
+    var mes = ('0' + (d.getMonth() + 1)).slice(-2), dia = ('0' + d.getDate()).slice(-2);
+    return d.getFullYear() + '-' + mes + '-' + dia;
+  }
+
+  function alternarTipo() { $('ofertaCampos').classList.toggle('oculto', $('tipo').value !== '2'); }
+
+  function elegirArticulo(a) {
+    articuloElegido = a;
+    $('elegido').textContent = a ? 'Elegido: ' + a.Descripcion + (a.PrecioMostrador ? ' (precio de lista ' + plata.format(a.PrecioMostrador) + ')' : '') : '';
+    $('resultados').innerHTML = '';
+  }
+
+  function cargarVigentes() {
+    api('GET', '/api/panel/avisos').then(function (r) {
+      if (!r.ok) { $('vigentes').innerHTML = '<p class="suave">No se pudieron cargar.</p>'; return; }
+      var lista = r.datos;
+      $('vigentes').innerHTML = lista.length ? lista.map(function (a) {
+        var para = a.SucursalId ? (locales.filter(function (l) { return l.Id === a.SucursalId; })[0] || { Nombre: 'un local' }).Nombre : 'todos los locales';
+        var detalle = (a.Tipo === 'oferta' ? 'Oferta ' + plata.format(a.PrecioOferta) + ' · ' : '') + 'hasta ' + dia(a.VigenteHasta) + ' · ' + para;
+        return '<div class="item"><div><div>' + texto(a.Texto) + '</div><div class="suave">' + texto(detalle) + '</div></div>' +
+          '<button type="button" class="chico" data-quitar="' + texto(a.Id) + '">Quitar</button></div>';
+      }).join('') : '<p class="suave">No hay avisos ni ofertas vigentes.</p>';
+    });
+  }
+
+  function prepararDueno(r) {
+    locales = r.Sucursales.map(function (s) { return { Id: s.Id, Nombre: s.Nombre }; });
+    var sel = $('local'), previo = sel.value;
+    sel.innerHTML = '<option value="">Todos los locales</option>' + locales.map(function (l) { return '<option value="' + texto(l.Id) + '">' + texto(l.Nombre) + '</option>'; }).join('');
+    sel.value = previo;
+    if (!$('hasta').value) $('hasta').value = hoyMas(3);
+    $('duenoBloque').classList.remove('oculto');
+    cargarVigentes();
+  }
+
+  function dibujar(datos) {
+    $('entrada').classList.add('oculto');
+    $('panel').classList.remove('oculto');
+    var r = datos.Resumen;
+    $('rol').textContent = datos.Rol === 'dueno' ? 'Dueño' : 'Encargado';
+    $('hora').textContent = 'Actualizado ' + new Date(r.Generado).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+    dueno = datos.Rol === 'dueno';
+    if (dueno) prepararDueno(r); else $('duenoBloque').classList.add('oculto');
+    $('locales').innerHTML = r.Sucursales.length
+      ? r.Sucursales.map(tarjeta).join('')
+      : '<p class="suave">Todavía no hay locales sincronizados con el servidor.</p>';
+  }
+
+  function cargar() {
+    var clave = leer();
+    if (!clave) { mostrarEntrada(''); return; }
+    fetch('/api/panel/resumen', { headers: { 'X-Panel-Key': clave }, cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 403) { guardar(''); mostrarEntrada('La clave no es correcta.'); return null; }
+        if (r.status === 429) { mostrarEntrada('Demasiados intentos. Esperá unos minutos.'); return null; }
+        if (!r.ok) throw new Error('Error ' + r.status);
+        return r.json();
+      })
+      .then(function (datos) {
+        if (!datos) return;
+        dibujar(datos);
+        clearTimeout(temporizador);
+        temporizador = setTimeout(cargar, 60000);
+      })
+      .catch(function () {
+        $('hora').textContent = 'Sin conexión con el servidor';
+        clearTimeout(temporizador);
+        temporizador = setTimeout(cargar, 15000);
+      });
+  }
+
+  $('entrar').addEventListener('click', function () {
+    var v = $('clave').value.trim();
+    if (!v) { $('error').textContent = 'Escribí la clave.'; return; }
+    guardar(v);
+    $('clave').value = '';
+    cargar();
+  });
+  $('clave').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('entrar').click(); });
+  $('actualizar').addEventListener('click', cargar);
+  $('tipo').addEventListener('change', alternarTipo);
+
+  var temporizadorBusqueda = null;
+  $('buscar').addEventListener('input', function () {
+    clearTimeout(temporizadorBusqueda);
+    var q = $('buscar').value.trim();
+    if (q.length < 2) { $('resultados').innerHTML = ''; return; }
+    temporizadorBusqueda = setTimeout(function () {
+      api('GET', '/api/panel/articulos?q=' + encodeURIComponent(q)).then(function (r) {
+        if (!r.ok) return;
+        $('resultados').innerHTML = r.datos.length ? r.datos.map(function (a, i) {
+          return '<button type="button" data-art="' + i + '">' + texto(a.Descripcion) + (a.PrecioMostrador ? ' - ' + plata.format(a.PrecioMostrador) : '') + '</button>';
+        }).join('') : '<p class="suave">No encontré artículos.</p>';
+        $('resultados')._lista = r.datos;
+      });
+    }, 300);
+  });
+  $('resultados').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-art]');
+    if (b) elegirArticulo($('resultados')._lista[Number(b.getAttribute('data-art'))]);
+  });
+
+  $('locales').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-oferta]');
+    if (!b) return;
+    $('tipo').value = '2'; alternarTipo();
+    $('local').value = b.getAttribute('data-local');
+    articuloElegido = { Id: b.getAttribute('data-oferta'), Descripcion: b.getAttribute('data-nombre') };
+    $('elegido').textContent = 'Elegido: ' + articuloElegido.Descripcion;
+    $('texto').value = 'Oferta: ' + articuloElegido.Descripcion;
+    $('duenoBloque').scrollIntoView({ behavior: 'smooth' });
+    $('precio').focus();
+  });
+
+  $('vigentes').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-quitar]');
+    if (!b) return;
+    api('DELETE', '/api/panel/avisos/' + b.getAttribute('data-quitar')).then(function (r) {
+      mensaje(r.ok ? 'Quitado. Deja de valer en los locales en cuanto sincronicen.' : (r.datos.error || 'No se pudo quitar.'), r.ok ? 'bien' : 'mal');
+      cargarVigentes();
+    });
+  });
+
+  $('publicar').addEventListener('click', function () {
+    var esOferta = $('tipo').value === '2';
+    var cuerpo = {
+      SucursalId: $('local').value || null, Tipo: Number($('tipo').value), Texto: $('texto').value,
+      VigenteHasta: $('hasta').value
+    };
+    if (esOferta) {
+      cuerpo.ArticuloId = articuloElegido ? articuloElegido.Id : null;
+      cuerpo.PrecioOferta = $('precio').value ? Number($('precio').value) : null;
+    }
+    $('publicar').disabled = true;
+    api('POST', '/api/panel/avisos', cuerpo).then(function (r) {
+      $('publicar').disabled = false;
+      if (r.ok) {
+        mensaje('Publicado. Llega a los locales en la próxima sincronización.', 'bien');
+        $('texto').value = ''; $('precio').value = ''; elegirArticulo(null); $('buscar').value = '';
+        cargarVigentes();
+      } else {
+        mensaje(r.datos.error || 'No se pudo publicar.', 'mal');
+      }
+    }).catch(function () { $('publicar').disabled = false; mensaje('Sin conexión con el servidor.', 'mal'); });
+  });
+  $('salir').addEventListener('click', function () { guardar(''); mostrarEntrada(''); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && leer()) cargar(); });
+
+  cargar();
+})();
+</script>
+</body>
+</html>
