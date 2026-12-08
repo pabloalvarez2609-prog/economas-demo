@@ -43,6 +43,15 @@ td{padding:11px 12px;border-top:1px solid #eceae4}
 .sugerencias div{padding:9px 12px;cursor:pointer;display:flex;justify-content:space-between}.sugerencias div:hover{background:#fffbe0}
 dialog{border:0;border-radius:14px;padding:26px;width:min(460px,92vw)}dialog::backdrop{background:rgba(0,0,0,.5)}
 .billetes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+@media (max-width:700px){
+html,body{height:auto}body{min-height:100vh}
+nav{flex-wrap:nowrap;overflow-x:auto;padding:10px 12px;gap:2px}
+nav a{padding:7px 11px;white-space:nowrap;font-size:14px}.logo{font-size:19px;margin-right:8px}.usuario{display:none}
+#alerta{padding:8px 12px;font-size:13px;gap:8px}
+main{padding:16px 12px;overflow:visible}.tabla{flex:none}table{font-size:13px}th,td{padding:8px}
+footer{flex-direction:column;padding:8px 12px}
+.total{flex-wrap:wrap;gap:10px}.total strong{font-size:28px}
+}
 @media print{nav,#alerta,footer,button{display:none}main{overflow:visible}}
 </style>
 </head>
