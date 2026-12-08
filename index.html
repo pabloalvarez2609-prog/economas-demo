@@ -45,8 +45,10 @@ dialog{border:0;border-radius:14px;padding:26px;width:min(460px,92vw)}dialog::ba
 .billetes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 @media (max-width:700px){
 html,body{height:auto}body{min-height:100vh}
-nav{flex-wrap:nowrap;overflow-x:auto;padding:10px 12px;gap:2px}
-nav a{padding:7px 11px;white-space:nowrap;font-size:14px}.logo{font-size:19px;margin-right:8px}.usuario{display:none}
+nav{display:grid;grid-template-columns:repeat(4,1fr);padding:10px 8px;gap:6px}
+nav a{padding:9px 2px;text-align:center;font-size:13px;background:#222}.logo{grid-column:1/-1;font-size:22px;margin:0 4px}.usuario{display:none}
+nav a:last-of-type{grid-column:span 2}
+.tarjeta{padding:16px}input,select{min-width:0}
 #alerta{padding:8px 12px;font-size:13px;gap:8px}
 main{padding:16px 12px;overflow:visible}.tabla{flex:none}table{font-size:13px}th,td{padding:8px}
 footer{flex-direction:column;padding:8px 12px}
