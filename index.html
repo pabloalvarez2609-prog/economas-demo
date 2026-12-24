@@ -21,6 +21,7 @@ nav a.activo{background:var(--amarillo);color:var(--negro);font-weight:700}
 #alerta button{padding:5px 16px;font-size:13px;background:#fff;border-color:#e8b4ae}
 main{flex:1;overflow:auto;padding:28px 32px 36px;display:flex;flex-direction:column;gap:16px;min-height:0;width:100%;max-width:1240px;margin:0 auto}
 footer{background:#fff;border-top:1px solid var(--borde);padding:9px 28px;display:flex;justify-content:space-between;font-size:12.5px;color:var(--suave)}
+.pie{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.pie i{font-style:normal;margin:0 8px;opacity:.6}
 h1{margin:0;font-size:28px;letter-spacing:-.4px;line-height:1.15}h2{margin:0 0 4px;font-size:19px;letter-spacing:-.2px}p{margin:0}
 b{font-weight:650}
 .suave{color:var(--suave);font-size:13px}
@@ -77,13 +78,14 @@ dialog::backdrop{background:rgba(10,10,10,.55);backdrop-filter:blur(3px)}
 .ticket .totalt{font-size:18px;font-weight:700}
 .articulos{color:var(--suave);font-size:13px}
 .num{white-space:nowrap}
+.cajacerrada{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.cajacerrada small{font-size:11px;color:var(--rojo);letter-spacing:.2px}
 .atajos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
 .atajo{display:flex;flex-direction:row;align-items:center;gap:12px;padding:12px 14px;text-align:left;background:#fff;border:1px solid var(--borde);border-radius:12px;box-shadow:var(--sombra);font-size:14.5px;min-width:0}
 .atajo b{font-weight:650;overflow-wrap:anywhere}
-.atajo .ico{flex:none;width:38px;height:38px;border-radius:10px;background:var(--amarillo);display:grid;place-items:center;font-size:19px;transition:transform .15s}
+.atajo .ico{flex:none;width:40px;height:40px;border-radius:10px;background:var(--negro);color:var(--amarillo);display:grid;place-items:center;transition:transform .15s}
 .atajo:hover:not(:disabled){background:#fffbe0;border-color:var(--amarillo);box-shadow:0 4px 14px rgba(17,17,17,.1)}
 .atajo:hover .ico{transform:scale(1.08) rotate(-4deg)}
-@media (max-width:700px){.topart th:nth-child(1),.topart td:nth-child(1),.topart th:nth-child(4),.topart td:nth-child(4){display:none}.atajos{grid-template-columns:1fr 1fr;gap:10px}.atajo{padding:10px 10px;gap:10px;font-size:13.5px}.atajo .ico{width:34px;height:34px;font-size:17px}}
+@media (max-width:700px){.topart th:nth-child(1),.topart td:nth-child(1),.topart th:nth-child(4),.topart td:nth-child(4){display:none}.atajos{grid-template-columns:1fr 1fr;gap:10px}.atajo{padding:10px 10px;gap:10px;font-size:13.5px}.atajo .ico{width:36px;height:36px}.atajo .ico svg{width:20px;height:20px}}
 .segmentos{display:inline-flex;background:var(--gris);border:1px solid var(--borde);border-radius:8px;padding:3px;gap:2px}
 .segmentos button{border:0;background:transparent;padding:6px 14px;font-size:13.5px;box-shadow:none}
 .segmentos button.on{background:var(--amarillo);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}
@@ -139,7 +141,7 @@ nav a:last-of-type{grid-column:span 2}
 .tarjeta{padding:16px}input,select{min-width:0}
 #alerta{padding:8px 12px;font-size:13px;gap:8px}
 main{padding:16px 12px;overflow:visible}.tabla{flex:none}table{font-size:13px}th{font-size:10.5px;letter-spacing:.3px;padding:8px 6px}td{padding:8px 6px}td button{padding:5px 9px;font-size:12px}
-footer{flex-direction:column;padding:8px 12px}
+footer{padding:8px 12px;font-size:12px}.pie .et{display:none}.pie i{margin:0 6px}
 .total{flex-wrap:wrap;gap:10px}.total strong{font-size:30px}
 .kpis .grande{font-size:23px}.kpis .tarjeta{padding:14px}.grafico{gap:2px}
 }
@@ -152,7 +154,7 @@ footer{flex-direction:column;padding:8px 12px}
 <nav id="menu"></nav>
 <div id="alerta"></div>
 <main id="vista"></main>
-<footer><span>Sucursal: <b>Casa central</b> &nbsp; Puesto: <b>Caja 1</b> &nbsp; <span id="sincPie"></span></span><span>Vista de muestra con datos de ejemplo</span></footer>
+<footer><span class="pie"><span class="et">Sucursal: </span><b>Casa central</b><i>·</i><span class="et">Puesto: </span><b>Caja 1</b><i>·</i><span id="sincPie"></span></span></footer>
 <dialog id="dialogo"></dialog>
 
 <script>
@@ -212,7 +214,7 @@ const vistas = {
     return `<div class="fila"><div class="crece"><label>Escaneá o escribí código, código de barras o descripción y apretá Enter</label><input id="busqueda" autofocus ${e.caja?'':'disabled'} autocomplete="off"></div>
       <div style="width:100px"><label>Cantidad</label><input id="cantidad" type="number" min="0.001" step="any" value="1"></div></div>
       <div id="sugerencias"></div>
-      <div class="fila" style="justify-content:flex-end">${e.caja?'<span class="chip">Caja abierta</span>':'<span class="chip mal">La caja está cerrada</span><button class="primario" data-ir="caja">Abrir caja</button>'}</div>
+      <div class="fila" style="justify-content:flex-end">${e.caja?'<span class="chip">Caja abierta</span>':'<div class="cajacerrada"><button class="primario" data-ir="caja">Abrir caja</button><small>La caja está cerrada</small></div>'}</div>
       ${tabla(['Artículo','Cantidad','Precio','Subtotal',''], e.venta.map((l,i)=>`<tr><td><b>${esc(l.a.nombre)}</b></td><td class="num">${l.cantidad}</td><td class="num">${plata(l.a.precio)}</td><td class="num"><b>${plata(l.cantidad*l.a.precio)}</b></td><td><button data-quitar="${i}">Quitar</button></td></tr>`).join(''))}
       <div class="total"><div><small>Total a cobrar</small><strong>${plata(total())}</strong></div><div><button class="primario" data-accion="cobrar" ${e.venta.length?'':'disabled'}>Cobrar (F9)</button> <button data-accion="cancelar">Cancelar venta</button></div></div>`;
   },
@@ -401,8 +403,20 @@ const enDias = d => new Date(Date.now() + d*864e5).toLocaleDateString('es-AR');
 
 Object.assign(vistas, {
   mas(){
-    const iconos = {articulos:'📦', avisos:'🔔', reportes:'📊', analitica:'📈', transferencias:'🔁', etiquetas:'🏷️', balanza:'⚖️', operadores:'👥', respaldos:'💾', sincronizacion:'🔄'};
-    return titulo('Más','El resto del sistema') + `<div class="atajos">${MAS.map(([id,t])=>`<button class="atajo" data-ir="${id}"><span class="ico">${iconos[id] || '•'}</span><b>${t}</b></button>`).join('')}</div>`;
+    const trazos = {
+      articulos:'<path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+      avisos:'<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/>',
+      reportes:'<path d="M5 20V11M12 20V4M19 20v-6M3 20h18"/>',
+      analitica:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+      transferencias:'<path d="M17 3l4 4-4 4M21 7H8M7 21l-4-4 4-4M3 17h13"/>',
+      etiquetas:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/>',
+      balanza:'<path d="M12 3v18M6 21h12M5 7h14"/><path d="M5 7l-3 7a3 3 0 006 0L5 7zM19 7l-3 7a3 3 0 006 0l-3-7z"/>',
+      operadores:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.5c2.5.7 4 2.5 4 5.5"/>',
+      respaldos:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+      sincronizacion:'<path d="M21 12a9 9 0 01-15.5 6.2L3 16M3 12a9 9 0 0115.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>'
+    };
+    const icono = id => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${trazos[id] || '<circle cx="12" cy="12" r="3"/>'}</svg>`;
+    return titulo('Más','El resto del sistema') + `<div class="atajos">${MAS.map(([id,t])=>`<button class="atajo" data-ir="${id}"><span class="ico">${icono(id)}</span><b>${t}</b></button>`).join('')}</div>`;
   },
   articulos(){
     return titulo('Artículos', articulos.length + ' artículos cargados') +
