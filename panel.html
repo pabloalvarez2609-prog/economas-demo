@@ -86,6 +86,7 @@
 <header>
   <a class="volver" href="index.html" aria-label="Volver al sistema" title="Volver al sistema"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
   <div class="logo">ECONO<b>MÁS</b></div>
+  <span class="suave" id="rol"></span>
 </header>
 
 <main>
@@ -99,10 +100,6 @@
   </section>
 
   <section id="panel" class="oculto">
-    <div style="display:flex; gap:8px; justify-content:space-between; align-items:center;">
-      <span class="suave" id="rol"></span>
-      <span><button type="button" id="actualizar">Actualizar</button> <button type="button" id="salir">Salir</button></span>
-    </div>
     <div id="locales"></div>
 
     <section id="duenoBloque" class="tarjeta oculto">
@@ -384,7 +381,6 @@
     cargar();
   });
   $('clave').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('entrar').click(); });
-  $('actualizar').addEventListener('click', cargar);
   $('tipo').addEventListener('change', alternarTipo);
 
   var temporizadorBusqueda = null;
@@ -450,9 +446,9 @@
       }
     }).catch(function () { $('publicar').disabled = false; mensaje('Sin conexión con el servidor.', 'mal'); });
   });
-  $('salir').addEventListener('click', function () { guardar(''); mostrarEntrada(''); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && leer()) cargar(); });
 
+  setInterval(function () { if (!document.hidden && leer()) cargar(); }, 10000);
   cargar();
 })();
 </script>
