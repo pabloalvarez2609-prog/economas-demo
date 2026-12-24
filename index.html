@@ -76,6 +76,30 @@ dialog::backdrop{background:rgba(10,10,10,.55);backdrop-filter:blur(3px)}
 .ticket .linea{display:flex;justify-content:space-between;gap:10px}.ticket .linea span:first-child{flex:1}
 .ticket .totalt{font-size:18px;font-weight:700}
 .articulos{color:var(--suave);font-size:13px}
+.num{white-space:nowrap}
+.atajos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.atajo{display:flex;flex-direction:row;align-items:center;gap:12px;padding:12px 14px;text-align:left;background:#fff;border:1px solid var(--borde);border-radius:12px;box-shadow:var(--sombra);font-size:14.5px;min-width:0}
+.atajo b{font-weight:650;overflow-wrap:anywhere}
+.atajo .ico{flex:none;width:38px;height:38px;border-radius:10px;background:var(--amarillo);display:grid;place-items:center;font-size:19px;transition:transform .15s}
+.atajo:hover:not(:disabled){background:#fffbe0;border-color:var(--amarillo);box-shadow:0 4px 14px rgba(17,17,17,.1)}
+.atajo:hover .ico{transform:scale(1.08) rotate(-4deg)}
+@media (max-width:700px){.topart th:nth-child(1),.topart td:nth-child(1),.topart th:nth-child(4),.topart td:nth-child(4){display:none}.atajos{grid-template-columns:1fr 1fr;gap:10px}.atajo{padding:10px 10px;gap:10px;font-size:13.5px}.atajo .ico{width:34px;height:34px;font-size:17px}}
+.segmentos{display:inline-flex;background:var(--gris);border:1px solid var(--borde);border-radius:8px;padding:3px;gap:2px}
+.segmentos button{border:0;background:transparent;padding:6px 14px;font-size:13.5px;box-shadow:none}
+.segmentos button.on{background:var(--amarillo);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.delta{font-weight:700;font-size:13px}.delta.sube{color:var(--verde)}.delta.baja{color:var(--rojo)}
+.dato{background:#fff;border:1px solid var(--borde);border-radius:99px;padding:6px 14px;font-size:13.5px;box-shadow:var(--sombra)}
+.grafico{display:flex;align-items:flex-end;gap:4px;height:170px;margin-top:14px;padding-bottom:20px}
+.grafico .col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.grafico .bar{width:100%;max-width:46px;background:#f3e27a;border-radius:5px 5px 0 0;min-height:0;transition:height .5s cubic-bezier(.2,.7,.2,1),background .15s;animation:crece .6s cubic-bezier(.2,.7,.2,1) both;transform-origin:bottom}
+.grafico .bar.pico{background:var(--amarillo);box-shadow:0 0 0 2px var(--negro) inset}
+.grafico .col:hover .bar{background:var(--amarillo)}
+.grafico small{position:absolute;bottom:-20px;color:var(--suave);font-size:11px;white-space:nowrap}
+@keyframes crece{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.pista{background:var(--gris);border-radius:6px;height:10px;min-width:90px}.relleno{background:var(--amarillo);border-radius:6px;height:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.tres.kpis{grid-template-columns:repeat(4,1fr)}
+@media (max-width:1000px){.tres.kpis{grid-template-columns:repeat(2,1fr)}nav a{padding:8px 12px;font-size:14px}.logo{margin-right:14px}.usuario{display:none}}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px}.dos>div{display:flex;flex-direction:column;gap:8px;min-width:0}.dos .tabla{flex:none;min-height:0}
 td,.ticket,.tarjeta h2,.tarjeta b,.sugerencias b{overflow-wrap:anywhere}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--negro);color:#fff;border-left:4px solid var(--amarillo);padding:12px 20px;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:60;max-width:min(92vw,520px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #toast.ver{opacity:1;transform:translate(-50%,0)}
@@ -117,6 +141,7 @@ nav a:last-of-type{grid-column:span 2}
 main{padding:16px 12px;overflow:visible}.tabla{flex:none}table{font-size:13px}th{font-size:10.5px;letter-spacing:.3px;padding:8px 6px}td{padding:8px 6px}td button{padding:5px 9px;font-size:12px}
 footer{flex-direction:column;padding:8px 12px}
 .total{flex-wrap:wrap;gap:10px}.total strong{font-size:30px}
+.kpis .grande{font-size:23px}.kpis .tarjeta{padding:14px}.grafico{gap:2px}
 }
 @media print{nav,#alerta,footer,button{display:none}main{overflow:visible}body.conticket main{display:none}body.conticket dialog{box-shadow:none;animation:none}.ticket{box-shadow:none;border:0}}
 </style>
@@ -273,7 +298,7 @@ document.addEventListener('click', ev => {
     $('#dialogo').innerHTML = `<div class="procesando"><div class="rueda"></div><p><b>Procesando el cobro…</b></p><p class="suave">${medio} · ${plata(t)}</p></div>`;
     setTimeout(() => {
       e.venta.forEach(l => l.a.stock = +(l.a.stock - l.cantidad).toFixed(3));
-      const v = {numero:'0001-' + String(e.numero++).padStart(8,'0'), fecha:new Date().toLocaleDateString('es-AR'), hora:hora(), medio, total:t, items, recibido};
+      const v = {numero:'0001-' + String(e.numero++).padStart(8,'0'), fecha:new Date().toLocaleDateString('es-AR'), hora:hora(), ts:Date.now(), medio, total:t, items, recibido};
       e.ventas.unshift(v);
       e.venta = []; dibujar(); ticket(v); pedirSync();
     }, 550);
@@ -349,16 +374,24 @@ let esperaSync = null;
 const pedirSync = () => { clearTimeout(esperaSync); esperaSync = setTimeout(sincronizar, 1500); };
 setInterval(sincronizar, 30000); setInterval(pintarSync, 5000);
 
-// Ventas de ejemplo de días anteriores, para que la analítica tenga qué mostrar. Siempre las mismas.
+// Ventas de ejemplo de los últimos 30 días, para que la analítica tenga qué mostrar. Siempre las mismas.
 e.historial = (() => {
   const pesos = [9,2,3,6,3,5,8,7,4,6,2,1], medios = ['Efectivo','Efectivo','Efectivo','Débito','Débito','Crédito','QR','Transferencia'];
-  const suma = pesos.reduce((s,p)=>s+p,0);
+  const horas = [8,9,10,11,12,13,14,15,16,17,18,19,20,21], pesoHora = [2,3,4,5,8,8,5,3,4,6,9,9,6,3], pesoDia = [7,5,5,6,7,10,12];
   let x = 7; const azar = () => (x = (x * 16807) % 2147483647) / 2147483647;
-  const elegir = () => { let r = azar() * suma, i = 0; while (r >= pesos[i]) r -= pesos[i++]; return i; };
-  return Array.from({length:60}, (_, n) => {
-    const items = [...new Set(Array.from({length:1 + Math.floor(azar()*3)}, elegir))].map(i => ({nombre:articulos[i].nombre, cantidad:1 + Math.floor(azar()*3), precio:articulos[i].precio}));
-    return {numero:'ej-' + n, medio:medios[Math.floor(azar()*medios.length)], total:items.reduce((s,it)=>s+it.cantidad*it.precio,0), items};
-  });
+  const elegir = (p, arr) => { const s = p.reduce((a,b)=>a+b,0); let r = azar() * s, i = 0; while (r >= p[i]) r -= p[i++]; return arr ? arr[i] : i; };
+  const ahora = new Date(), lista = [];
+  for (let d = 29; d >= 0; d--) {
+    const dia = new Date(ahora); dia.setHours(0,0,0,0); dia.setDate(dia.getDate() - d);
+    const n = Math.round(pesoDia[dia.getDay()] * (1 + azar() * .6) * (0.8 + (29 - d) / 29 * 0.5));
+    for (let k = 0; k < n; k++) {
+      const h = elegir(pesoHora, horas); if (d === 0 && h > ahora.getHours()) continue;
+      const ts = new Date(dia).setHours(h, Math.floor(azar() * 60), 0, 0);
+      const items = [...new Set(Array.from({length:1 + Math.floor(azar()*3)}, () => elegir(pesos)))].map(i => ({nombre:articulos[i].nombre, cantidad:1 + Math.floor(azar()*3), precio:articulos[i].precio}));
+      lista.push({numero:'ej-' + lista.length, ts, medio:medios[Math.floor(azar()*medios.length)], total:items.reduce((s,it)=>s+it.cantidad*it.precio,0), items});
+    }
+  }
+  return lista;
 })();
 
 const titulo = (t, s) => `<div><h1>${t}</h1><p class="suave">${s}</p></div>`;
@@ -368,7 +401,8 @@ const enDias = d => new Date(Date.now() + d*864e5).toLocaleDateString('es-AR');
 
 Object.assign(vistas, {
   mas(){
-    return titulo('Más','El resto del sistema') + `<div class="tres">${MAS.map(([id,t])=>`<button class="tarjeta" data-ir="${id}"><h2>${t}</h2></button>`).join('')}</div>`;
+    const iconos = {articulos:'📦', avisos:'🔔', reportes:'📊', analitica:'📈', transferencias:'🔁', etiquetas:'🏷️', balanza:'⚖️', operadores:'👥', respaldos:'💾', sincronizacion:'🔄'};
+    return titulo('Más','El resto del sistema') + `<div class="atajos">${MAS.map(([id,t])=>`<button class="atajo" data-ir="${id}"><span class="ico">${iconos[id] || '•'}</span><b>${t}</b></button>`).join('')}</div>`;
   },
   articulos(){
     return titulo('Artículos', articulos.length + ' artículos cargados') +
@@ -391,23 +425,57 @@ Object.assign(vistas, {
       tabla(['Artículo','Stock','Valor'], articulos.map(a=>`<tr><td>${esc(a.nombre)}</td><td class="num">${+a.stock.toFixed(3)}</td><td class="num">${plata(a.precio*a.stock)}</td></tr>`).join(''));
   },
   analitica(){
-    const ventas = e.historial.concat(e.ventas), porArt = {}, porMedio = {};
-    ventas.forEach(v => {
-      porMedio[v.medio] = (porMedio[v.medio]||0) + v.total;
-      v.items.forEach(it => { const a = porArt[it.nombre] = porArt[it.nombre] || {nombre:it.nombre, cant:0, importe:0}; a.cant += it.cantidad; a.importe += it.cantidad * it.precio; });
+    const P = e.periodo || 7, orden = e.ordenArt || 'unidades', DIA = 864e5;
+    const inicioDia = t => { const d = new Date(t); d.setHours(0,0,0,0); return d.getTime(); };
+    const ahora = Date.now(), desde = inicioDia(ahora) - (P - 1) * DIA, desdePrev = desde - P * DIA, finPrev = P === 1 ? desdePrev + (ahora - desde) : desde;
+    const todas = e.historial.concat(e.ventas);
+    const act = todas.filter(v => v.ts >= desde), prev = todas.filter(v => v.ts >= desdePrev && v.ts < finPrev);
+    const resumen = L => { const total = L.reduce((s,v)=>s+v.total,0), unidades = L.reduce((s,v)=>s+v.items.reduce((a,i)=>a+i.cantidad,0),0); return {n:L.length, total, unidades, ticket:L.length ? total/L.length : 0, porTicket:L.length ? unidades/L.length : 0}; };
+    const A = resumen(act), B = resumen(prev);
+    const delta = (a, b) => b > 0 ? `<span class="delta ${a >= b ? 'sube' : 'baja'}">${a >= b ? '▲' : '▼'} ${Math.abs(Math.round((a - b) / b * 100))}%</span> <span class="suave">vs. ${P === 1 ? 'ayer a esta hora' : 'período anterior'}</span>` : '<span class="suave">Sin datos para comparar</span>';
+    const kpi = (t, v, d, s) => `<div class="tarjeta"><p class="suave">${t}</p><p class="grande">${v}</p><p class="suave">${d || s || ''}</p></div>`;
+    // por artículo
+    const porArt = {}; articulos.forEach(a => porArt[a.nombre] = {nombre:a.nombre, cant:0, importe:0, art:a});
+    act.forEach(v => v.items.forEach(it => { const a = porArt[it.nombre]; if (a) { a.cant += it.cantidad; a.importe += it.cantidad * it.precio; } }));
+    const lista = Object.values(porArt), clave = orden === 'importe' ? 'importe' : 'cant';
+    const top = lista.filter(a => a[clave] > 0).sort((a,b) => b[clave] - a[clave]), maxTop = top.length ? top[0][clave] : 1;
+    const bajos = lista.slice().sort((a,b) => a.cant - b.cant || a.nombre.localeCompare(b.nombre)).slice(0,4);
+    // por día y por hora
+    const dias = Array.from({length:P}, (_, k) => { const t = desde + k * DIA; return {t, total:0, n:0}; });
+    const horas = Array.from({length:14}, (_, k) => ({h:8 + k, total:0, n:0}));
+    const porMedio = {}, pares = {};
+    act.forEach(v => {
+      const d = dias[Math.min(P - 1, Math.floor((v.ts - desde) / DIA))]; d.total += v.total; d.n++;
+      const h = horas[Math.min(13, Math.max(0, new Date(v.ts).getHours() - 8))]; h.total += v.total; h.n++;
+      porMedio[v.medio] = (porMedio[v.medio] || 0) + v.total;
+      const nombres = v.items.map(i => i.nombre).sort();
+      for (let i = 0; i < nombres.length; i++) for (let j = i + 1; j < nombres.length; j++) { const k = nombres[i] + ' + ' + nombres[j]; pares[k] = (pares[k] || 0) + 1; }
     });
-    articulos.forEach(a => { if (!porArt[a.nombre]) porArt[a.nombre] = {nombre:a.nombre, cant:0, importe:0}; });
-    const orden = Object.values(porArt).sort((a,b) => b.cant - a.cant), vendido = ventas.reduce((s,v)=>s+v.total,0);
-    const max = orden.length ? orden[0].cant : 1, top = orden[0];
-    const barra = (v, m) => `<div style="background:var(--gris);border-radius:6px;height:10px;min-width:120px"><div style="background:var(--amarillo);border-radius:6px;height:10px;width:${Math.round(v/m*100)}%"></div></div>`;
-    const maxMedio = Math.max(1, ...Object.values(porMedio));
-    return titulo('Analítica','Qué se vende más y cómo se cobra (incluye ventas de ejemplo de días anteriores)') + `<div class="tres">
-      <div class="tarjeta"><p class="suave">Artículo más vendido</p><p class="grande" style="font-size:22px">${top?esc(top.nombre):'—'}</p><p class="suave">${top?+top.cant.toFixed(3)+' unidades':''}</p></div>
-      <div class="tarjeta"><p class="suave">Vendido</p><p class="grande">${plata(vendido)}</p><p class="suave">${ventas.length} ventas</p></div>
-      <div class="tarjeta"><p class="suave">Ticket promedio</p><p class="grande">${plata(ventas.length ? vendido/ventas.length : 0)}</p></div></div>` +
-      '<b>Más vendidos</b>' + tabla(['Artículo','Unidades','',' Importe'], orden.slice(0,8).map(a=>`<tr><td><b>${esc(a.nombre)}</b></td><td class="num">${+a.cant.toFixed(3)}</td><td>${barra(a.cant,max)}</td><td class="num">${plata(a.importe)}</td></tr>`).join('')) +
-      '<b>Menos movimiento</b>' + tabla(['Artículo','Unidades','Stock actual'], orden.slice(-3).reverse().map(a=>`<tr><td>${esc(a.nombre)}</td><td class="num">${+a.cant.toFixed(3)}</td><td class="num">${+(articulos.find(x=>x.nombre===a.nombre)||{stock:0}).stock.toFixed(3)}</td></tr>`).join('')) +
-      '<b>Por medio de pago</b>' + tabla(['Medio','','Total'], Object.entries(porMedio).sort((a,b)=>b[1]-a[1]).map(([m,t])=>`<tr><td>${m}</td><td>${barra(t,maxMedio)}</td><td class="num">${plata(t)}</td></tr>`).join(''));
+    const maxDia = Math.max(1, ...dias.map(d => d.total)), maxHora = Math.max(1, ...horas.map(h => h.total));
+    const mejorDia = dias.slice().sort((a,b) => b.total - a.total)[0], pico = horas.slice().sort((a,b) => b.total - a.total)[0];
+    const nomDia = t => new Date(t).toLocaleDateString('es-AR', {weekday:'long', day:'numeric', month:'short'});
+    const barras = (L, max, etiqueta, titulo, marcar) => `<div class="grafico">${L.map((x, i) => `<div class="col" title="${titulo(x)}"><div class="bar${marcar(x) ? ' pico' : ''}" style="height:${Math.max(x.total ? 3 : 0, Math.round(x.total / max * 100))}%"></div><small>${etiqueta(x, i)}</small></div>`).join('')}</div>`;
+    const barra = (v, m) => `<div class="pista"><div class="relleno" style="width:${Math.round(v / m * 100)}%"></div></div>`;
+    // se agota pronto
+    const ritmo = lista.filter(a => a.cant > 0).map(a => ({...a, porDia:a.cant / P, quedan:a.art.stock / (a.cant / P)})).filter(a => a.quedan < 7).sort((a,b) => a.quedan - b.quedan).slice(0,5);
+    const combos = Object.entries(pares).sort((a,b) => b[1] - a[1]).slice(0,5);
+    const totalMedios = Object.values(porMedio).reduce((s,t)=>s+t,0) || 1, maxMedio = Math.max(1, ...Object.values(porMedio));
+    const seg = (id, opciones, actual) => `<div class="segmentos">${opciones.map(([v, t]) => `<button class="${v === actual ? 'on' : ''}" data-extra="${id}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    return `<div class="fila"><div class="crece">${titulo('Analítica', 'Qué se vende más, cuándo y cómo se cobra')}</div>${seg('periodo', [[1,'Hoy'],[7,'7 días'],[30,'30 días']], P)}</div>
+      <div class="tres kpis">${kpi('Vendido', plata(A.total), delta(A.total, B.total))}${kpi('Ventas', A.n, delta(A.n, B.n))}${kpi('Ticket promedio', plata(A.ticket), delta(A.ticket, B.ticket))}${kpi('Unidades vendidas', +A.unidades.toFixed(1), '', +A.porTicket.toFixed(1) + ' por ticket')}</div>
+      ${A.n ? `<div class="fila" style="gap:8px">${top[0] ? `<span class="dato">⭐ Más vendido: <b>${esc(top[0].nombre)}</b></span>` : ''}<span class="dato">🕐 Hora pico: <b>${pico.h}:00 a ${pico.h + 1}:00</b></span>${P > 1 ? `<span class="dato">📅 Mejor día: <b>${nomDia(mejorDia.t)}</b> (${plata(mejorDia.total)})</span>` : ''}</div>` : '<div class="tarjeta"><p>Todavía no hay ventas en este período.</p></div>'}
+      ${P > 1 ? `<div class="tarjeta"><h2>Ventas por día</h2><p class="suave">Importe vendido en cada día; el más alto va resaltado.</p>${barras(dias, maxDia, (d, i) => P > 10 ? (i % 5 === 0 ? new Date(d.t).getDate() : '') : new Date(d.t).toLocaleDateString('es-AR', {weekday:'short'}).replace('.', ''), d => nomDia(d.t) + ': ' + plata(d.total) + ' (' + d.n + ' ventas)', d => d === mejorDia && d.total > 0)}</div>` : ''}
+      <div class="tarjeta"><h2>Ventas por hora</h2><p class="suave">Cuándo hay más movimiento${P > 1 ? ' (suma del período)' : ''}.</p>${barras(horas, maxHora, h => h.h, h => h.h + ':00 · ' + plata(h.total) + ' (' + h.n + ' ventas)', h => h === pico && h.total > 0)}</div>
+      <div class="fila"><b class="crece">Más vendidos</b>${seg('ordenar', [['unidades','Por unidades'],['importe','Por importe']], orden)}</div>
+      <div class="topart">${tabla(['#','Artículo','Unidades','','Importe','%'], top.slice(0,8).map((a, i) => `<tr><td class="suave">${i + 1}</td><td><b>${esc(a.nombre)}</b></td><td class="num">${+a.cant.toFixed(3)}</td><td>${barra(a[clave], maxTop)}</td><td class="num">${plata(a.importe)}</td><td class="num">${A.total ? Math.round(a.importe / A.total * 100) : 0}%</td></tr>`).join('') || '<tr><td colspan="6" class="suave">Sin ventas en el período.</td></tr>')}</div>
+      <div class="dos">
+        <div><b>Menos movimiento</b>${tabla(['Artículo','Unidades','Stock'], bajos.map(a => `<tr><td>${esc(a.nombre)}</td><td class="num">${+a.cant.toFixed(3)}</td><td class="num">${+a.art.stock.toFixed(3)}</td></tr>`).join(''))}</div>
+        <div><b>Se agota pronto</b>${tabla(['Artículo','Stock','Alcanza para'], ritmo.map(a => `<tr><td>${esc(a.nombre)}</td><td class="num">${+a.art.stock.toFixed(3)}</td><td class="num"><span class="chip ${a.quedan < 3 ? 'mal' : ''}">${a.quedan < 1 ? 'menos de 1 día' : (Math.floor(a.quedan) === 1 ? '1 día' : Math.floor(a.quedan) + ' días')}</span></td></tr>`).join('') || '<tr><td colspan="3" class="suave">Nada en riesgo con este ritmo de ventas.</td></tr>')}</div>
+      </div>
+      <div class="dos">
+        <div><b>Por medio de pago</b>${tabla(['Medio','','Total','%'], Object.entries(porMedio).sort((a,b) => b[1] - a[1]).map(([m, t]) => `<tr><td>${m}</td><td>${barra(t, maxMedio)}</td><td class="num">${plata(t)}</td><td class="num">${Math.round(t / totalMedios * 100)}%</td></tr>`).join('') || '<tr><td colspan="4" class="suave">Sin ventas.</td></tr>')}</div>
+        <div><b>Se compran juntos</b>${tabla(['Combinación','Veces'], combos.map(([k, n]) => `<tr><td>${esc(k)}</td><td class="num">${n}</td></tr>`).join('') || '<tr><td colspan="2" class="suave">Todavía no hay combinaciones.</td></tr>')}</div>
+      </div>`;
   },
   transferencias(){
     return titulo('Transferencias','Envíos entre sucursales') +
@@ -457,6 +525,8 @@ document.addEventListener('click', ev => {
     a.stock = +(a.stock - c).toFixed(3);
     e.transferencias.unshift({hora:hora(), nombre:a.nombre, cantidad:c, destino:$('#destino').value, estado:'En tránsito'});
   } else if (accion === 'recibir') e.transferencias[b.dataset.i].estado = 'Recibida';
+  else if (accion === 'periodo') e.periodo = Number(b.dataset.v);
+  else if (accion === 'ordenar') e.ordenArt = b.dataset.v;
   else if (accion === 'respaldar') e.respaldos.unshift(['Manual','Hoy ' + hora(),'Verificado']);
   else if (accion === 'imprimir') return window.print();
   else if (accion === 'etiqueta') {
