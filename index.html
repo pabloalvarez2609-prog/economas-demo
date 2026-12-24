@@ -54,6 +54,9 @@ tbody tr:hover td,table tr:not(:first-child):hover td{background:#fffdf0}
 .num{text-align:right;font-variant-numeric:tabular-nums}th.num{text-align:right}
 .chip{display:inline-block;border-radius:99px;padding:4px 13px;font-weight:600;font-size:13px;background:var(--verdefondo);color:var(--verde)}
 .chip.mal{background:var(--rojofondo);color:var(--rojo)}
+.chip.sync{background:#fff4c2;color:#6b5a00}
+.chip.sync::before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;border:2px solid #b89b00;border-top-color:transparent;animation:giro .7s linear infinite}
+#sincPie{color:var(--verde);font-weight:600}
 .total{background:linear-gradient(135deg,#1b1b1b,#0c0c0c);color:#fff;border-radius:var(--radio);padding:14px 22px;display:flex;justify-content:flex-end;align-items:center;gap:26px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .total strong{display:block;font-size:38px;line-height:1.1;color:var(--amarillo);letter-spacing:-.5px;font-variant-numeric:tabular-nums}.total small{color:#b5b5ae;display:block;text-align:right;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
 .total button:not(.primario){background:transparent;color:#e8e8e2;border-color:#4a4a46}.total button:not(.primario):hover:not(:disabled){background:#262626;border-color:#777}
@@ -73,6 +76,9 @@ dialog::backdrop{background:rgba(10,10,10,.55);backdrop-filter:blur(3px)}
 .ticket .linea{display:flex;justify-content:space-between;gap:10px}.ticket .linea span:first-child{flex:1}
 .ticket .totalt{font-size:18px;font-weight:700}
 .articulos{color:var(--suave);font-size:13px}
+td,.ticket,.tarjeta h2,.tarjeta b,.sugerencias b{overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--negro);color:#fff;border-left:4px solid var(--amarillo);padding:12px 20px;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:60;max-width:min(92vw,520px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.ver{opacity:1;transform:translate(-50%,0)}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#cfcdc5;border-radius:99px;border:2px solid transparent;background-clip:content-box}
 /* Animaciones */
 @keyframes subir{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -121,7 +127,7 @@ footer{flex-direction:column;padding:8px 12px}
 <nav id="menu"></nav>
 <div id="alerta"></div>
 <main id="vista"></main>
-<footer><span>Sucursal: <b>Casa central</b> &nbsp; Puesto: <b>Caja 1</b></span><span>Vista de muestra con datos de ejemplo</span></footer>
+<footer><span>Sucursal: <b>Casa central</b> &nbsp; Puesto: <b>Caja 1</b> &nbsp; <span id="sincPie"></span></span><span>Vista de muestra con datos de ejemplo</span></footer>
 <dialog id="dialogo"></dialog>
 
 <script>
@@ -204,11 +210,20 @@ function documento(tipo, titulo, sub){
     ${tabla(['Hora','Artículo','Cantidad','Stock'], e[tipo].map(m=>`<tr><td>${m.hora}</td><td>${esc(m.nombre)}</td><td class="num">${m.cantidad}</td><td class="num">${m.stock}</td></tr>`).join(''))}`;
 }
 
+let temporizadorAviso = null;
+function aviso(texto){
+  let t = $('#toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role','alert'); document.body.appendChild(t); }
+  t.textContent = texto; reiniciar(t, 'ver');
+  clearTimeout(temporizadorAviso); temporizadorAviso = setTimeout(() => t.classList.remove('ver'), 3200);
+}
+
 function agregar(a){
-  const c = Number($('#cantidad').value);
-  if (!(c > 0)) return;
+  const c = +Number($('#cantidad').value).toFixed(3);
+  if (!(c > 0) || c > 9999) return aviso('Ingresá una cantidad entre 0,001 y 9.999.');
   const l = e.venta.find(x => x.a === a);
-  if (l) l.cantidad += c; else e.venta.push({a, cantidad:c});
+  if ((l ? l.cantidad : 0) + c > a.stock + 1e-9) return aviso(`No alcanza el stock: quedan ${+a.stock.toFixed(3)} de ${a.nombre}.`);
+  if (l) l.cantidad = +(l.cantidad + c).toFixed(3); else e.venta.push({a, cantidad:c});
   dibujar();
 }
 
@@ -257,22 +272,27 @@ document.addEventListener('click', ev => {
     const recibido = d.medio === 'Efectivo' ? (Number($('#recibido').value) || t) : t, medio = d.medio;
     $('#dialogo').innerHTML = `<div class="procesando"><div class="rueda"></div><p><b>Procesando el cobro…</b></p><p class="suave">${medio} · ${plata(t)}</p></div>`;
     setTimeout(() => {
-      e.venta.forEach(l => l.a.stock -= l.cantidad);
+      e.venta.forEach(l => l.a.stock = +(l.a.stock - l.cantidad).toFixed(3));
       const v = {numero:'0001-' + String(e.numero++).padStart(8,'0'), fecha:new Date().toLocaleDateString('es-AR'), hora:hora(), medio, total:t, items, recibido};
       e.ventas.unshift(v);
-      e.venta = []; dibujar(); ticket(v);
+      e.venta = []; dibujar(); ticket(v); pedirSync();
     }, 550);
   }
   else if (d.mover) {
     const a = articulos[$('#art').value], c = Number($('#cant').value);
-    if (!(c > 0)) return;
+    if (!(c > 0) || c > 99999) { $('#error').textContent = 'Ingresá una cantidad entre 1 y 99.999.'; return; }
     if (d.mover === 'egreso' && c > a.stock) { $('#error').textContent = 'No hay stock suficiente.'; return; }
-    a.stock += d.mover === 'ingreso' ? c : -c;
+    a.stock = +(a.stock + (d.mover === 'ingreso' ? c : -c)).toFixed(3);
     e[d.mover].unshift({hora:hora(), nombre:a.nombre, cantidad:c, stock:+a.stock.toFixed(3)});
-    dibujar();
+    dibujar(); pedirSync();
   }
-  else if (d.accion === 'abrir') { e.caja = {inicial:Number($('#inicial').value)||0, desde:hora()}; e.vista = 'ventas'; dibujar(); }
+  else if (d.accion === 'abrir') {
+    const ini = Number($('#inicial').value) || 0;
+    if (ini < 0 || ini > 99999999) return aviso('El saldo inicial tiene que estar entre $ 0 y $ 99.999.999.');
+    e.caja = {inicial:ini, desde:hora()}; e.vista = 'ventas'; dibujar();
+  }
   else if (d.accion === 'cerrar') {
+    if (e.venta.length) return aviso('Hay una venta en curso: cobrala o cancelala antes de cerrar la caja.');
     const efe = efectivo(), dig = e.ventas.filter(v=>v.medio!=='Efectivo').reduce((s,v)=>s+v.total,0);
     e.cierres.unshift({abierta:e.caja.desde, cerrada:hora(), efectivo:efe-e.caja.inicial, digital:dig, esperado:efe});
     e.historial.push(...e.ventas);
@@ -296,7 +316,8 @@ document.addEventListener('input', ev => {
 
 document.addEventListener('keydown', ev => {
   if (ev.key === 'F9' && e.vista === 'ventas') { ev.preventDefault(); if (!$('#dialogo').open) cobrar(); }
-  if (ev.key === 'Enter' && ev.target.id === 'busqueda') { const a = buscar(ev.target.value)[0]; if (a) agregar(a); }
+  if (ev.key === 'Enter' && ev.target.id === 'busqueda') { const a = buscar(ev.target.value)[0]; if (a) agregar(a); else if (ev.target.value.trim()) aviso('No encontré ese artículo.'); }
+  if (ev.key === 'Enter' && ev.target.id === 'recibido' && !$('#confirmar').disabled) $('#confirmar').click();
 });
 
 </script>
@@ -310,7 +331,23 @@ const MAS = [['articulos','Artículos'],['avisos','Avisos'],['reportes','Reporte
 e.transferencias = [];
 e.operadores = [['Administrador','Administrador'],['Encargado','Encargado'],['Vendedor','Vendedor'],['Depósito','Depósito']];
 e.respaldos = [['Automático','Hoy 08:00','Verificado']];
-e.sincronizado = 'hace 1 min';
+// Sincronización automática: cada 30 segundos y poco después de cada cambio (venta, stock, artículos).
+e.sincronizadoEn = Date.now() - 60000; e.sincronizando = false;
+const haceCuanto = () => { const s = Math.max(0, Math.round((Date.now() - e.sincronizadoEn) / 1000)); return s < 10 ? 'recién' : s < 60 ? `hace ${s} s` : `hace ${Math.floor(s / 60)} min`; };
+function pintarSync(){
+  const c = $('#sincChip'), t = $('#sincTexto'), p = $('#sincPie');
+  if (c) { c.className = 'chip' + (e.sincronizando ? ' sync' : ''); c.textContent = e.sincronizando ? 'Sincronizando…' : 'Conectado'; }
+  if (t) t.textContent = haceCuanto();
+  if (p) p.textContent = e.sincronizando ? '● Sincronizando…' : '● Sincronizado ' + haceCuanto();
+}
+function sincronizar(){
+  if (e.sincronizando) return;
+  e.sincronizando = true; pintarSync();
+  setTimeout(() => { e.sincronizando = false; e.sincronizadoEn = Date.now(); pintarSync(); }, 1100);
+}
+let esperaSync = null;
+const pedirSync = () => { clearTimeout(esperaSync); esperaSync = setTimeout(sincronizar, 1500); };
+setInterval(sincronizar, 30000); setInterval(pintarSync, 5000);
 
 // Ventas de ejemplo de días anteriores, para que la analítica tenga qué mostrar. Siempre las mismas.
 e.historial = (() => {
@@ -335,7 +372,7 @@ Object.assign(vistas, {
   },
   articulos(){
     return titulo('Artículos', articulos.length + ' artículos cargados') +
-      `<div class="fila"><div class="crece"><label>Descripción</label><input id="nNombre"></div><div style="width:130px"><label>Precio</label><input id="nPrecio" type="number" min="0"></div>
+      `<div class="fila"><div class="crece"><label>Descripción</label><input id="nNombre" maxlength="80"></div><div style="width:130px"><label>Precio</label><input id="nPrecio" type="number" min="0"></div>
        <div style="width:110px"><label>Stock</label><input id="nStock" type="number" min="0" value="0"></div><button class="primario" data-extra="articulo">Agregar artículo</button></div><p id="error" style="color:var(--rojo)"></p>` +
       tabla(['Código','Código de barras','Descripción','Precio','Stock'], articulos.map(a=>`<tr><td>${a.codigo}</td><td>${a.barras}</td><td><b>${esc(a.nombre)}</b></td><td class="num">${plata(a.precio)}</td><td class="num">${+a.stock.toFixed(3)}</td></tr>`).join(''));
   },
@@ -359,6 +396,7 @@ Object.assign(vistas, {
       porMedio[v.medio] = (porMedio[v.medio]||0) + v.total;
       v.items.forEach(it => { const a = porArt[it.nombre] = porArt[it.nombre] || {nombre:it.nombre, cant:0, importe:0}; a.cant += it.cantidad; a.importe += it.cantidad * it.precio; });
     });
+    articulos.forEach(a => { if (!porArt[a.nombre]) porArt[a.nombre] = {nombre:a.nombre, cant:0, importe:0}; });
     const orden = Object.values(porArt).sort((a,b) => b.cant - a.cant), vendido = ventas.reduce((s,v)=>s+v.total,0);
     const max = orden.length ? orden[0].cant : 1, top = orden[0];
     const barra = (v, m) => `<div style="background:var(--gris);border-radius:6px;height:10px;min-width:120px"><div style="background:var(--amarillo);border-radius:6px;height:10px;width:${Math.round(v/m*100)}%"></div></div>`;
@@ -395,7 +433,7 @@ Object.assign(vistas, {
   },
   sincronizacion(){
     return titulo('Sincronización','Las sucursales comparten datos con el servidor') +
-      `<div class="tarjeta"><p><span class="chip">Conectado</span></p><p style="margin:12px 0">Última sincronización: <b>${e.sincronizado}</b></p><button class="primario" data-extra="sincronizar">Sincronizar ahora</button></div>`;
+      `<div class="tarjeta"><p><span class="chip${e.sincronizando?' sync':''}" id="sincChip">${e.sincronizando?'Sincronizando…':'Conectado'}</span></p><p style="margin:12px 0">Última sincronización: <b id="sincTexto">${haceCuanto()}</b></p><p class="suave">Es automática: se sincroniza sola cada 30 segundos y unos segundos después de cada venta o cambio de stock.</p></div>`;
   }
 });
 
@@ -405,17 +443,21 @@ document.addEventListener('click', ev => {
   const accion = b.dataset.extra, fallar = m => { $('#error').textContent = m; };
   if (accion === 'articulo') {
     const nombre = $('#nNombre').value.trim(), precio = Number($('#nPrecio').value);
+    const stock = Number($('#nStock').value) || 0;
     if (!nombre || !(precio > 0)) return fallar('Completá la descripción y el precio.');
+    if (nombre.length > 80) return fallar('La descripción puede tener hasta 80 letras.');
+    if (precio > 99999999) return fallar('El precio es demasiado alto.');
+    if (stock < 0 || stock > 99999) return fallar('El stock tiene que estar entre 0 y 99.999.');
+    if (articulos.some(a => sinTildes(a.nombre) === sinTildes(nombre))) return fallar('Ya hay un artículo con esa descripción.');
     const n = articulos.length + 1;
-    articulos.push({codigo:String(n).padStart(4,'0'), barras:'779000100' + String(n).padStart(4,'0'), nombre, precio, stock:Number($('#nStock').value)||0});
+    articulos.push({codigo:String(n).padStart(4,'0'), barras:'779000100' + String(n).padStart(4,'0'), nombre, precio, stock});
   } else if (accion === 'transferir') {
     const a = articulos[$('#art').value], c = Number($('#cant').value);
     if (!(c > 0) || c > a.stock) return fallar('No hay stock suficiente.');
-    a.stock -= c;
+    a.stock = +(a.stock - c).toFixed(3);
     e.transferencias.unshift({hora:hora(), nombre:a.nombre, cantidad:c, destino:$('#destino').value, estado:'En tránsito'});
   } else if (accion === 'recibir') e.transferencias[b.dataset.i].estado = 'Recibida';
   else if (accion === 'respaldar') e.respaldos.unshift(['Manual','Hoy ' + hora(),'Verificado']);
-  else if (accion === 'sincronizar') e.sincronizado = 'recién';
   else if (accion === 'imprimir') return window.print();
   else if (accion === 'etiqueta') {
     const t = $('#etiqueta').value.trim(), a = articulos[Number(t.slice(2,7)) - 1];
@@ -430,10 +472,10 @@ document.addEventListener('click', ev => {
     l.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); l.download = 'stock.csv'; l.click();
     return;
   }
-  dibujar();
+  dibujar(); pedirSync();
 });
 
 </script>
-<script>dibujar(); setTimeout(() => { const c = $('#carga'); c.classList.add('fuera'); setTimeout(() => c.remove(), 500); }, 750);</script>
+<script>dibujar(); pintarSync(); setTimeout(() => { const c = $('#carga'); c.classList.add('fuera'); setTimeout(() => c.remove(), 500); }, 750);</script>
 </body>
 </html>
