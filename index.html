@@ -58,7 +58,8 @@ tbody tr:hover td,table tr:not(:first-child):hover td{background:#fffdf0}
 .chip.sync{background:#fff4c2;color:#6b5a00}
 .chip.sync::before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;border:2px solid #b89b00;border-top-color:transparent;animation:giro .7s linear infinite}
 #sincPie{color:var(--verde);font-weight:600}
-.total{background:linear-gradient(135deg,#1b1b1b,#0c0c0c);color:#fff;border-radius:var(--radio);padding:14px 22px;display:flex;justify-content:flex-end;align-items:center;gap:26px;box-shadow:0 6px 18px rgba(0,0,0,.18);position:sticky;bottom:12px;z-index:20}
+.total{background:linear-gradient(135deg,#1b1b1b,#0c0c0c);color:#fff;border-radius:var(--radio);padding:14px 22px;display:flex;justify-content:flex-end;align-items:center;gap:26px;box-shadow:0 6px 18px rgba(0,0,0,.18);position:fixed;left:0;right:0;bottom:0;z-index:30;border-radius:0;padding:14px max(22px,calc((100vw - 1240px)/2 + 32px));box-shadow:0 -6px 20px rgba(0,0,0,.18)}
+main:has(.total){padding-bottom:120px}
 .total strong{display:block;font-size:38px;line-height:1.1;color:var(--amarillo);letter-spacing:-.5px;font-variant-numeric:tabular-nums}.total small{color:#b5b5ae;display:block;text-align:right;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
 .total button:not(.primario){background:transparent;color:#e8e8e2;border-color:#4a4a46}.total button:not(.primario):hover:not(:disabled){background:#262626;border-color:#777}
 .grande{font-size:32px;font-weight:750;letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin-top:2px}
@@ -143,7 +144,7 @@ nav a{padding:9px 2px;text-align:center;font-size:13px;background:#222;border-ra
 nav a:last-of-type{grid-column:span 2}
 .tarjeta{padding:16px}input,select{min-width:0}
 #alerta{padding:8px 12px;font-size:13px;gap:8px}
-main{padding:16px 12px;overflow:visible}.tabla{flex:none}table{font-size:13px}th{font-size:10.5px;letter-spacing:.3px;padding:8px 6px}td{padding:8px 6px}td button{padding:5px 9px;font-size:12px}
+main{padding:16px 12px;overflow:visible}main:has(.total){padding-bottom:150px}.total{padding:12px 14px}.tabla{flex:1 0 auto;min-height:200px}table{font-size:13px}th{font-size:10.5px;letter-spacing:.3px;padding:8px 6px}td{padding:8px 6px}td button{padding:5px 9px;font-size:12px}
 footer{padding:8px 12px;font-size:12px}.pie .et{display:none}.pie i{margin:0 6px}
 .total{flex-wrap:wrap;gap:10px}.total strong{font-size:30px}
 .kpis .grande{font-size:23px}.kpis .tarjeta{padding:14px}.grafico{gap:2px}
