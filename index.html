@@ -139,9 +139,9 @@ td,.ticket,.tarjeta h2,.tarjeta b,.sugerencias b{overflow-wrap:anywhere}
 @media print{#carga,#progreso{display:none}}
 @media (max-width:700px){
 html,body{height:auto}body{min-height:100vh}
-nav{display:grid;grid-template-columns:repeat(4,1fr);padding:10px 8px;gap:6px}
-nav a{padding:9px 2px;text-align:center;font-size:13px;background:#222;border-radius:6px}.logo{grid-column:1/-1;font-size:22px;margin:0 4px}.usuario{display:none}
-nav a:last-of-type{grid-column:span 2}
+nav{display:grid;grid-template-columns:repeat(7,auto);justify-content:space-between;padding:10px 8px;gap:4px}
+nav a{padding:9px 6px;text-align:center;font-size:12px;white-space:nowrap;background:#222;border-radius:6px}.logo{grid-column:1/-1;font-size:22px;margin:0 4px}.usuario{display:none}
+.mx{display:none}
 .tarjeta{padding:16px}input,select{min-width:0}
 #alerta{padding:8px 12px;font-size:13px;gap:8px}
 main{padding:16px 12px;overflow:visible}main:has(.total){padding-bottom:150px}.total{padding:12px 14px}.tabla{flex:1 0 auto;min-height:200px}table{font-size:13px}th{font-size:10.5px;letter-spacing:.3px;padding:8px 6px}td{padding:8px 6px}td button{padding:5px 9px;font-size:12px}
@@ -189,7 +189,7 @@ function dibujar(){
   const menu = [['ventas','Ventas'],['caja','Caja'],['precios','Precios'],['ingresos','Ingresos'],['egresos','Egresos']];
   $('#menu').innerHTML = '<span class="logo">ECONO<b>MÁS</b></span>' +
     menu.map(([id,t]) => `<a class="${e.vista===id?'activo':''}" data-ir="${id}">${t}</a>`).join('') +
-    `<a class="${['mas',...MAS.map(m=>m[0])].includes(e.vista)?'activo':''}" data-ir="mas">Más ▾</a>` + '<a href="panel.html">Panel del dueño</a><span class="usuario">Administrador<small>Administrador</small></span>';
+    `<a class="${['mas',...MAS.map(m=>m[0])].includes(e.vista)?'activo':''}" data-ir="mas">Más ▾</a>` + '<a href="panel.html">Panel<span class="mx"> del dueño</span></a><span class="usuario">Administrador<small>Administrador</small></span>';
   const pocos = articulos.filter(a => a.stock < 5).length;
   $('#alerta').innerHTML = `<span><b>Atención:</b> 1 vencido · 3 por vencer · ${pocos} con poco stock</span><button data-ir="precios">Ver</button>`;
   const cambio = e.vista !== e._anterior; e._anterior = e.vista;
