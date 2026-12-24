@@ -80,6 +80,38 @@
 
   .tarjeta h2 { letter-spacing: -.2px; }
   .grande { letter-spacing: -.5px; }
+
+  /* Panel: tarjeta de local */
+  body { max-width: 1040px; }
+  header { padding: 18px 0 10px; }
+  #locales { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 16px; align-items: start; }
+  article.tarjeta.local { padding: 0; margin: 0; overflow: hidden; border-radius: 16px; }
+  .local .cabeza { background: linear-gradient(135deg, #1f1f1f, #0b0b0b); color: #fff; padding: 18px 20px 20px; position: relative; border-bottom: 3px solid var(--amarillo); }
+  .local .arriba { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .local .cabeza h2 { margin: 0; font-size: 17px; color: #fff; }
+  .local .pastilla { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px; background: rgba(255,255,255,.1); font-size: 12.5px; color: #e8e8e2; white-space: nowrap; }
+  .local .pastilla .punto { width: 8px; height: 8px; box-shadow: 0 0 0 3px rgba(108,233,166,.2); }
+  .local .pastilla .punto.mal { box-shadow: 0 0 0 3px rgba(255,138,128,.25); background: #ff8a80; }
+  .local .grande { margin: 14px 0 4px; font-size: 40px; line-height: 1.05; color: var(--amarillo); }
+  .local .sub { font-size: 13px; color: #a8a8a1; }
+  .local .cuerpo { padding: 6px 20px 20px; }
+  .reparto { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--borde); margin: 16px 0 6px; gap: 2px; }
+  .reparto .ef, .marca.ef { background: var(--amarillo); }
+  .reparto .di, .marca.di { background: var(--texto); opacity: .85; }
+  .reparto span { transition: width .6s cubic-bezier(.2,.7,.2,1); }
+  .marca { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 9px; }
+  .local .fila { padding: 9px 0; align-items: center; }
+  .local .fila small { color: var(--suave); margin-left: 4px; font-size: 12px; }
+  .local .fila.suave { padding: 5px 0 5px 18px; font-size: 13px; }
+  .datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  .dato { border: 1px solid var(--borde); border-radius: 12px; padding: 12px 8px; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+  .dato b { font-size: 24px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .dato span { font-size: 11.5px; color: var(--suave); letter-spacing: .2px; }
+  .dato.mal { background: var(--rojo-fondo); border-color: transparent; } .dato.mal b, .dato.mal span { color: var(--rojo); }
+  .dato.aten { background: var(--ambar-fondo); border-color: transparent; }
+  .local .aviso { border-radius: 12px; }
+  .local .subtitulo { margin-top: 20px; }
+  .local .vencimientos li:last-child { padding-bottom: 0; }
 </style>
 </head>
 <body>
@@ -273,18 +305,30 @@
         return '<li' + cls + '><div class="info"><b>' + texto(a.Descripcion) + '</b><span class="cuando">' + cuando + '</span><span>' + unidades + '</span></div>' + boton + '</li>';
       }).join('') + '</ul>';
     }
-    return '<article class="tarjeta">' +
-      '<h2>' + texto(s.Nombre) + '</h2>' +
-      '<div class="estado"><span class="punto' + (s.Desactualizado ? ' mal' : '') + '"></span>' +
-        (s.CajaAbierta ? 'Caja abierta' : 'Caja cerrada') + ' · datos ' + texto(hace(s.UltimaSincronizacion)) + '</div>' +
-      '<p class="grande">' + plata.format(s.Efectivo + s.Digital) + '</p>' +
-      '<div class="suave">cobrado hoy · ' + s.Ventas + (s.Ventas === 1 ? ' venta' : ' ventas') + '</div>' +
-      '<div style="margin-top:10px">' +
-        '<div class="fila"><span>Efectivo</span><span>' + plata.format(s.Efectivo) + '</span></div>' +
-        '<div class="fila"><span>Digital</span><span>' + plata.format(s.Digital) + '</span></div>' +
-        medios +
-      '</div>' + avisos +
-      (atencion ? '<div style="margin-top:10px">' + atencion + '</div>' : '') + lista +
+    var total = s.Efectivo + s.Digital;
+    var pEf = total > 0 ? Math.round(s.Efectivo / total * 100) : 0;
+    var pDi = total > 0 ? 100 - pEf : 0;
+    var datos = [
+      ['Vencidos', s.Vencidos, s.Vencidos > 0 ? ' mal' : ''],
+      ['Por vencer', s.PorVencer, s.PorVencer > 0 ? ' aten' : ''],
+      ['Poco stock', s.Faltantes, s.Faltantes > 0 ? ' aten' : '']
+    ].map(function (d) {
+      return '<div class="dato' + d[2] + '"><b>' + d[1] + '</b><span>' + d[0] + '</span></div>';
+    }).join('');
+    return '<article class="tarjeta local">' +
+      '<div class="cabeza">' +
+        '<div class="arriba"><h2>' + texto(s.Nombre) + '</h2>' +
+          '<span class="pastilla"><span class="punto' + (s.Desactualizado ? ' mal' : '') + '"></span>' + (s.CajaAbierta ? 'Caja abierta' : 'Caja cerrada') + '</span></div>' +
+        '<p class="grande">' + plata.format(total) + '</p>' +
+        '<div class="sub">cobrado hoy · ' + s.Ventas + (s.Ventas === 1 ? ' venta' : ' ventas') + ' · datos ' + texto(hace(s.UltimaSincronizacion)) + '</div>' +
+      '</div>' +
+      '<div class="cuerpo">' +
+        '<div class="reparto" title="Efectivo ' + pEf + '% · Digital ' + pDi + '%"><span class="ef" style="width:' + pEf + '%"></span><span class="di" style="width:' + pDi + '%"></span></div>' +
+        '<div class="fila"><span><i class="marca ef"></i>Efectivo <small>' + pEf + '%</small></span><span>' + plata.format(s.Efectivo) + '</span></div>' +
+        '<div class="fila"><span><i class="marca di"></i>Digital <small>' + pDi + '%</small></span><span>' + plata.format(s.Digital) + '</span></div>' +
+        medios + avisos +
+        '<div class="datos">' + datos + '</div>' + lista +
+      '</div>' +
       '</article>';
   }
 
