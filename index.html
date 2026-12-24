@@ -54,7 +54,13 @@ main{padding:16px 12px;overflow:visible}.tabla{flex:none}table{font-size:13px}th
 footer{flex-direction:column;padding:8px 12px}
 .total{flex-wrap:wrap;gap:10px}.total strong{font-size:28px}
 }
-@media print{nav,#alerta,footer,button{display:none}main{overflow:visible}}
+.ticket{font-family:"Consolas","Courier New",monospace;font-size:13px;line-height:1.5}
+.ticket h2{text-align:center;font-size:20px;font-style:italic}.ticket .centro{text-align:center}
+.ticket hr{border:0;border-top:1px dashed #888;margin:10px 0}
+.ticket .linea{display:flex;justify-content:space-between;gap:10px}.ticket .linea span:first-child{flex:1}
+.ticket .totalt{font-size:18px;font-weight:700}
+.articulos{color:var(--suave);font-size:13px}
+@media print{nav,#alerta,footer,button{display:none}main{overflow:visible}body.conticket main{display:none}body.conticket dialog{box-shadow:none}}
 </style>
 </head>
 <body>
@@ -111,7 +117,7 @@ const vistas = {
       <div class="tres"><div class="tarjeta"><p class="suave">Efectivo que debería haber</p><p class="grande">${plata(efectivo())}</p></div>
       <div class="tarjeta"><p class="suave">Ventas netas</p><p class="grande">${plata(e.ventas.reduce((s,v)=>s+v.total,0))}</p></div>
       <div class="tarjeta"><p class="suave">Cobrado por medio de pago</p>${Object.entries(porMedio).map(([m,t])=>`<p>${m}: <b>${plata(t)}</b></p>`).join('')||'<p>Todavía nada</p>'}</div></div>
-      <b>Ventas</b>${tabla(['Número','Hora','Medio de pago','Total'], e.ventas.map(v=>`<tr><td>${v.numero}</td><td>${v.hora}</td><td>${v.medio}</td><td class="num">${plata(v.total)}</td></tr>`).join(''))}`;
+      <b>Ventas</b>${tabla(['Número','Hora','Artículos','Medio de pago','Total',''], e.ventas.map((v,i)=>`<tr><td>${v.numero}</td><td>${v.hora}</td><td class="articulos">${v.items.map(it=>`${it.cantidad} × ${esc(it.nombre)}`).join('<br>')}</td><td>${v.medio}</td><td class="num">${plata(v.total)}</td><td><button data-ticket="${i}">Ver ticket</button></td></tr>`).join(''))}`;
   },
   ventas(){
     return `<div class="fila"><div class="crece"><label>Escaneá o escribí código, código de barras o descripción y apretá Enter</label><input id="busqueda" autofocus ${e.caja?'':'disabled'} autocomplete="off"></div>
@@ -159,6 +165,20 @@ function cobrar(){
   d.showModal();
 }
 
+function ticket(v){
+  const d = $('#dialogo');
+  d.innerHTML = `<div class="ticket"><h2>ECONO<b>MÁS</b></h2><p class="centro">Sucursal Casa central · Caja 1</p><p class="centro">Comprobante ${v.numero}</p><p class="centro">${v.fecha} ${v.hora}</p><hr>
+    ${v.items.map(it=>`<div class="linea"><span>${it.cantidad} × ${esc(it.nombre)}</span><span>${plata(it.cantidad*it.precio)}</span></div><div class="suave" style="padding-left:14px">${plata(it.precio)} c/u</div>`).join('')}<hr>
+    <div class="linea totalt"><span>TOTAL</span><span>${plata(v.total)}</span></div>
+    <div class="linea"><span>Medio de pago</span><span>${v.medio}</span></div>
+    ${v.medio==='Efectivo'?`<div class="linea"><span>Recibido</span><span>${plata(v.recibido)}</span></div><div class="linea"><span>Vuelto</span><span>${plata(Math.max(0,v.recibido-v.total))}</span></div>`:''}<hr>
+    <p class="centro">¡Gracias por su compra!</p><p class="centro suave">Muestra con datos de ejemplo</p></div>
+    <div class="fila" style="justify-content:flex-end;margin-top:14px"><button data-accion="imprimirTicket">Imprimir</button><button class="primario" data-accion="volver">Cerrar</button></div>`;
+  document.body.classList.add('conticket');
+  if (!d.open) d.showModal();
+}
+$('#dialogo').addEventListener('close', () => document.body.classList.remove('conticket'));
+
 function vuelto(){
   const r = Number($('#recibido').value), t = total();
   $('#vuelto').textContent = plata(Math.max(0, r - t));
@@ -166,17 +186,21 @@ function vuelto(){
 }
 
 document.addEventListener('click', ev => {
-  const b = ev.target.closest('[data-ir],[data-accion],[data-quitar],[data-mover],[data-medio],[data-billete],[data-art]');
+  const b = ev.target.closest('[data-ir],[data-accion],[data-quitar],[data-mover],[data-medio],[data-billete],[data-art],[data-ticket]');
   if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.ir) { e.vista = d.ir; dibujar(); }
   else if (d.art) agregar(articulos[d.art]);
   else if (d.quitar) { e.venta.splice(d.quitar,1); dibujar(); }
   else if (d.billete) { $('#recibido').value = d.billete; vuelto(); }
+  else if (d.ticket) ticket(e.ventas[d.ticket]);
   else if (d.medio) {
+    const t = total(), items = e.venta.map(l => ({nombre:l.a.nombre, cantidad:l.cantidad, precio:l.a.precio}));
+    const recibido = d.medio === 'Efectivo' ? (Number($('#recibido').value) || t) : t;
     e.venta.forEach(l => l.a.stock -= l.cantidad);
-    e.ventas.unshift({numero:'0001-' + String(e.numero++).padStart(8,'0'), hora:hora(), medio:d.medio, total:total()});
-    e.venta = []; $('#dialogo').close(); dibujar();
+    const v = {numero:'0001-' + String(e.numero++).padStart(8,'0'), fecha:new Date().toLocaleDateString('es-AR'), hora:hora(), medio:d.medio, total:t, items, recibido};
+    e.ventas.unshift(v);
+    e.venta = []; dibujar(); ticket(v);
   }
   else if (d.mover) {
     const a = articulos[$('#art').value], c = Number($('#cant').value);
@@ -190,11 +214,13 @@ document.addEventListener('click', ev => {
   else if (d.accion === 'cerrar') {
     const efe = efectivo(), dig = e.ventas.filter(v=>v.medio!=='Efectivo').reduce((s,v)=>s+v.total,0);
     e.cierres.unshift({abierta:e.caja.desde, cerrada:hora(), efectivo:efe-e.caja.inicial, digital:dig, esperado:efe});
+    e.historial.push(...e.ventas);
     e.caja = null; e.ventas = []; e.venta = []; dibujar();
   }
   else if (d.accion === 'cobrar') cobrar();
   else if (d.accion === 'cancelar') { e.venta = []; dibujar(); }
   else if (d.accion === 'volver') $('#dialogo').close();
+  else if (d.accion === 'imprimirTicket') window.print();
 });
 
 document.addEventListener('input', ev => {
