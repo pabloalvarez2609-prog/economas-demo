@@ -56,6 +56,14 @@
   .item:first-of-type { border-top: 0; }
   #msg { min-height: 1.4em; margin-top: 8px; font-size: 14px; }
   #msg.mal { color: var(--rojo); } #msg.bien { color: var(--verde); }
+  .tarjeta { box-shadow: 0 1px 2px rgba(17,17,17,.05), 0 4px 14px rgba(17,17,17,.05); }
+  button { transition: background .15s, border-color .15s, transform .05s; cursor: pointer; }
+  button:active { transform: translateY(1px); }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(255,230,0,.7); border-color: var(--texto); }
+  button.primario:hover { background: #f2d900; border-color: #f2d900; }
+  .logo b { padding: 0 7px; }
+  .tarjeta h2 { letter-spacing: -.2px; }
+  .grande { letter-spacing: -.5px; }
 </style>
 </head>
 <body>
