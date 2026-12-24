@@ -26,7 +26,7 @@
   }
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0 8px; }
   .logo { font-weight: 900; font-style: italic; font-size: 22px; letter-spacing: -0.5px; }
-  .logo b { background: var(--amarillo); color: var(--negro); padding: 0 6px; border-radius: 4px; }
+  .logo b { display: inline-block; line-height: 1; background: var(--amarillo); color: var(--negro); padding: 2.5px 8px 4px 6px; border-radius: 4px; }
   .hora { color: var(--suave); font-size: 13px; text-align: right; }
   button { font: inherit; min-height: 44px; padding: 0 18px; border-radius: 6px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); }
   button.primario { background: var(--amarillo); color: var(--negro); border-color: var(--amarillo); font-weight: 700; }
@@ -66,7 +66,7 @@
   main > section, .tarjeta, article { animation: subir .38s cubic-bezier(.2,.7,.2,1) both; }
   @keyframes subir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
-  .logo b { padding: 0 7px; }
+
   .tarjeta h2 { letter-spacing: -.2px; }
   .grande { letter-spacing: -.5px; }
 </style>
