@@ -25,7 +25,7 @@
     max-width: 640px; margin: 0 auto;
   }
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0 8px; }
-  .logo { font-weight: 900; font-style: italic; font-size: 22px; letter-spacing: -0.5px; }
+  .logo { white-space: nowrap; flex: none; font-weight: 900; font-style: italic; font-size: 22px; letter-spacing: -0.5px; }
   .logo b { display: inline-block; line-height: 1; background: var(--amarillo); color: var(--negro); padding: 2.5px 8px 4px 6px; border-radius: 4px; }
   .hora { color: var(--suave); font-size: 13px; text-align: right; }
   button { font: inherit; min-height: 44px; padding: 0 18px; border-radius: 6px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); }
@@ -86,7 +86,6 @@
 <header>
   <a class="volver" href="index.html" aria-label="Volver al sistema" title="Volver al sistema"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
   <div class="logo">ECONO<b>MÁS</b></div>
-  <div class="hora" id="hora"></div>
 </header>
 
 <main>
@@ -347,7 +346,6 @@
     $('panel').classList.remove('oculto');
     var r = datos.Resumen;
     $('rol').textContent = datos.Rol === 'dueno' ? 'Dueño' : 'Encargado';
-    $('hora').textContent = 'Actualizado ' + new Date(r.Generado).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
     dueno = datos.Rol === 'dueno';
     if (dueno) prepararDueno(r); else $('duenoBloque').classList.add('oculto');
     $('locales').innerHTML = r.Sucursales.length
